@@ -1,0 +1,144 @@
+{
+  "node": "program",
+  "items": [
+    {
+      "node": "function",
+      "name": "setdiag",
+      "params": [
+        {
+          "name": "a",
+          "type": "int[]",
+          "line": 1,
+          "col": 9
+        }
+      ],
+      "requires": null,
+      "returns": [
+        {
+          "name": "b",
+          "type": "int[]",
+          "line": 1,
+          "col": 26
+        }
+      ],
+      "ensures": null,
+      "uses": [],
+      "body": {
+        "node": "block",
+        "body": [
+          {
+            "node": "assign",
+            "targets": [
+              "b"
+            ],
+            "value": {
+              "node": "var",
+              "name": "a",
+              "line": 2,
+              "col": 9
+            },
+            "line": 2,
+            "col": 5
+          },
+          {
+            "node": "assign",
+            "targets": [
+              "b"
+            ],
+            "value": {
+              "node": "call",
+              "name": "set",
+              "args": [
+                {
+                  "node": "var",
+                  "name": "b",
+                  "line": 3,
+                  "col": 5
+                },
+                {
+                  "node": "int",
+                  "value": 0,
+                  "line": 3,
+                  "col": 7
+                },
+                {
+                  "node": "int",
+                  "value": 1,
+                  "line": 3,
+                  "col": 12
+                }
+              ],
+              "sugar": true,
+              "line": 3,
+              "col": 5
+            },
+            "line": 3,
+            "col": 5
+          },
+          {
+            "node": "assign",
+            "targets": [
+              "b"
+            ],
+            "value": {
+              "node": "call",
+              "name": "set",
+              "args": [
+                {
+                  "node": "var",
+                  "name": "b",
+                  "line": 4,
+                  "col": 5
+                },
+                {
+                  "node": "int",
+                  "value": 1,
+                  "line": 4,
+                  "col": 7
+                },
+                {
+                  "node": "binop",
+                  "op": "+",
+                  "left": {
+                    "node": "index",
+                    "array": {
+                      "node": "var",
+                      "name": "b",
+                      "line": 4,
+                      "col": 12
+                    },
+                    "index": {
+                      "node": "int",
+                      "value": 0,
+                      "line": 4,
+                      "col": 14
+                    },
+                    "line": 4,
+                    "col": 12
+                  },
+                  "right": {
+                    "node": "int",
+                    "value": 2,
+                    "line": 4,
+                    "col": 19
+                  },
+                  "line": 4,
+                  "col": 17
+                }
+              ],
+              "sugar": true,
+              "line": 4,
+              "col": 5
+            },
+            "line": 4,
+            "col": 5
+          }
+        ],
+        "line": 1,
+        "col": 34
+      },
+      "line": 1,
+      "col": 1
+    }
+  ]
+}

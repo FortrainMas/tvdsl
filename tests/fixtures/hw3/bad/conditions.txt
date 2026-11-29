@@ -1,0 +1,6 @@
+1:19: predicate: expected bool, got int
+1:43: predicate: expected bool, got int
+2:12: while condition: expected bool, got int
+3:29: predicate: expected bool, got int
+4:14: predicate: expected bool, got int
+7:13: predicate: expected bool, got int

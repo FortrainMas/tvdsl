@@ -1,0 +1,7 @@
+1:24: cannot infer the type of t without an assignment
+4:5: cannot assign a value of type int[] to t of type int
+8:9: cannot infer the type of t because it is read before its first assignment
+13:5: cannot assign a value of type int[] to t of type int
+14:5: cannot assign a value of type int to s of type int[]
+19:5: cannot assign a value of type int to t of type int[]
+20:31: cannot assign a value of type int[] to k of type int

@@ -1,0 +1,46 @@
+# Before optimization
+
+main() returns int
+entry:
+    %1 = < 2 3
+    branch %1 then_1 else_3
+then_1:
+    %2 = * 4 2
+    r = move %2
+    jump end_if_2
+else_3:
+    r = move 99
+    jump end_if_2
+end_if_2:
+    return r
+
+# CFG: entry -> then_1, else_3
+# Live: entry in [-], out [-]
+# CFG: then_1 -> end_if_2
+# Live: then_1 in [-], out [r]
+# CFG: else_3 -> end_if_2
+# Live: else_3 in [-], out [r]
+# CFG: end_if_2 -> -
+# Live: end_if_2 in [r], out [-]
+# Conflicts: -
+# Colors: %1=0, %2=0
+
+# After optimization
+
+main() returns int
+entry:
+    jump then_1
+then_1:
+    r = move 8
+    jump end_if_2
+end_if_2:
+    return r
+
+# CFG: entry -> then_1
+# Live: entry in [-], out [-]
+# CFG: then_1 -> end_if_2
+# Live: then_1 in [-], out [r]
+# CFG: end_if_2 -> -
+# Live: end_if_2 in [r], out [-]
+# Conflicts: -
+# Colors: -

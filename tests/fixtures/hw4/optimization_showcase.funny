@@ -1,0 +1,9 @@
+main(a:int, b:int) returns r:int {
+    gate = 2 + 3 * 4;
+    unused = a + b;
+    if (gate > 10) {
+        r = (a + 2 * 3) * (b + 1);
+    } else {
+        r = 99;
+    }
+}

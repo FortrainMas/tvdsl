@@ -1,0 +1,7 @@
+2:1: f is already declared
+4:1: g is already declared
+5:1: f is already declared
+6:10: name a is already declared
+6:25: name a is already declared
+6:43: name b is already declared
+6:49: name c is already declared

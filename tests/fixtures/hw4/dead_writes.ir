@@ -1,0 +1,29 @@
+# Before optimization
+
+main(n:int) returns int
+entry:
+    %1 = * n 2
+    unused = move %1
+    %2 = + n 5
+    r = move %2
+    %3 = - n 1
+    r = move %3
+    return r
+
+# CFG: entry -> -
+# Live: entry in [n], out [-]
+# Conflicts: -
+# Colors: %1=0, %2=0, %3=0
+
+# After optimization
+
+main(n:int) returns int
+entry:
+    %3 = - n 1
+    r = move %3
+    return r
+
+# CFG: entry -> -
+# Live: entry in [n], out [-]
+# Conflicts: -
+# Colors: %3=0

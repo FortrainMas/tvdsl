@@ -1,0 +1,7 @@
+2:5: array update: expected int[], got int
+4:5: array update: expected int[], got int
+5:7: array index: expected int, got int[]
+6:12: array element value: expected int, got int[]
+7:5: array update: expected int[], got int
+7:5: parameter x is read-only
+8:5: parameter a is read-only

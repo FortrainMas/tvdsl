@@ -1,0 +1,5 @@
+2:9: name i is undeclared or used before its first assignment
+4:9: name x is undeclared or used before its first assignment
+5:5: name q is undeclared or used before its first assignment
+6:9: name nothing is undeclared or used before its first assignment
+6:19: name nothing is undeclared or used before its first assignment

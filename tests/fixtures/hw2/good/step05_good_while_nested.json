@@ -1,0 +1,134 @@
+{
+  "node": "program",
+  "items": [
+    {
+      "node": "function",
+      "name": "countdown",
+      "params": [
+        {
+          "name": "n",
+          "type": "int",
+          "line": 1,
+          "col": 11
+        }
+      ],
+      "requires": null,
+      "returns": [
+        {
+          "name": "r",
+          "type": "int",
+          "line": 1,
+          "col": 26
+        }
+      ],
+      "ensures": null,
+      "uses": [],
+      "body": {
+        "node": "block",
+        "body": [
+          {
+            "node": "assign",
+            "targets": [
+              "r"
+            ],
+            "value": {
+              "node": "int",
+              "value": 0,
+              "line": 2,
+              "col": 9
+            },
+            "line": 2,
+            "col": 5
+          },
+          {
+            "node": "while",
+            "cond": {
+              "node": "binop",
+              "op": ">",
+              "left": {
+                "node": "var",
+                "name": "n",
+                "line": 3,
+                "col": 12
+              },
+              "right": {
+                "node": "int",
+                "value": 0,
+                "line": 3,
+                "col": 16
+              },
+              "line": 3,
+              "col": 14
+            },
+            "invariant": null,
+            "body": {
+              "node": "block",
+              "body": [
+                {
+                  "node": "assign",
+                  "targets": [
+                    "r"
+                  ],
+                  "value": {
+                    "node": "binop",
+                    "op": "+",
+                    "left": {
+                      "node": "var",
+                      "name": "r",
+                      "line": 4,
+                      "col": 13
+                    },
+                    "right": {
+                      "node": "int",
+                      "value": 1,
+                      "line": 4,
+                      "col": 17
+                    },
+                    "line": 4,
+                    "col": 15
+                  },
+                  "line": 4,
+                  "col": 9
+                },
+                {
+                  "node": "assign",
+                  "targets": [
+                    "n"
+                  ],
+                  "value": {
+                    "node": "binop",
+                    "op": "-",
+                    "left": {
+                      "node": "var",
+                      "name": "n",
+                      "line": 5,
+                      "col": 13
+                    },
+                    "right": {
+                      "node": "int",
+                      "value": 1,
+                      "line": 5,
+                      "col": 17
+                    },
+                    "line": 5,
+                    "col": 15
+                  },
+                  "line": 5,
+                  "col": 9
+                }
+              ],
+              "line": 3,
+              "col": 19
+            },
+            "line": 3,
+            "col": 5
+          }
+        ],
+        "line": 1,
+        "col": 32
+      },
+      "line": 1,
+      "col": 1
+    }
+  ]
+}

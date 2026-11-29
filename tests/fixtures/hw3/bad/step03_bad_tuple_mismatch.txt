@@ -1,0 +1,1 @@
+4:5: foo returns 2 values for 1 assignment targets

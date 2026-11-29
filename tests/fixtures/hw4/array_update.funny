@@ -1,0 +1,4 @@
+main(a:int[], i:int, value:int) returns r:int[] {
+    r = a;
+    r[i] = value;
+}

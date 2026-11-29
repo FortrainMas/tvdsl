@@ -1,0 +1,61 @@
+{
+  "node": "program",
+  "items": [
+    {
+      "node": "function",
+      "name": "main",
+      "params": [],
+      "requires": null,
+      "returns": [
+        {
+          "name": "r",
+          "type": "int",
+          "line": 1,
+          "col": 16
+        }
+      ],
+      "ensures": null,
+      "uses": [],
+      "body": {
+        "node": "block",
+        "body": [
+          {
+            "node": "assign",
+            "targets": [
+              "r"
+            ],
+            "value": {
+              "node": "binop",
+              "op": "+",
+              "left": {
+                "node": "neg",
+                "arg": {
+                  "node": "int",
+                  "value": 1,
+                  "line": 2,
+                  "col": 10
+                },
+                "line": 2,
+                "col": 9
+              },
+              "right": {
+                "node": "int",
+                "value": 2,
+                "line": 2,
+                "col": 14
+              },
+              "line": 2,
+              "col": 12
+            },
+            "line": 2,
+            "col": 5
+          }
+        ],
+        "line": 1,
+        "col": 22
+      },
+      "line": 1,
+      "col": 1
+    }
+  ]
+}

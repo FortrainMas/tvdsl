@@ -1,0 +1,4 @@
+main(a:int[], i:int) returns r:int {
+    unused = a[i];
+    r = 5;
+}

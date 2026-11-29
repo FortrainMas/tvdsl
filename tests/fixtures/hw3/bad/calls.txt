@@ -1,0 +1,17 @@
+6:9: one: expected 1 arguments, got 0
+7:9: one: expected 1 arguments, got 2
+8:13: argument 1 to one: expected int, got int[]
+9:9: length: expected 1 arguments, got 0
+10:9: length: expected 1 arguments, got 2
+11:9: unknown function set
+12:9: unknown function nosuch
+13:5: one returns 1 values for 2 assignment targets
+14:5: two returns 2 values for 3 assignment targets
+15:5: the same variable appears twice on the left of '='
+16:9: two returns 2 values, but this expression needs one
+17:13: two returns 2 values, but this expression needs one
+18:9: formula fm can only be used in predicates
+19:9: quantifier forall can only be used in predicates
+20:9: formula fm can only be used in predicates
+21:9: formula fm can only be used in predicates
+22:15: argument 1 to fm: expected int, got int[]

@@ -1,0 +1,27 @@
+# Before optimization
+
+main(a:int[], i:int, value:int) returns int[]
+entry:
+    r = move a
+    %1 = with r i value
+    r = move %1
+    return r
+
+# CFG: entry -> -
+# Live: entry in [a, i, value], out [-]
+# Conflicts: -
+# Colors: %1=0
+
+# After optimization
+
+main(a:int[], i:int, value:int) returns int[]
+entry:
+    r = move a
+    %1 = with r i value
+    r = move %1
+    return r
+
+# CFG: entry -> -
+# Live: entry in [a, i, value], out [-]
+# Conflicts: -
+# Colors: %1=0

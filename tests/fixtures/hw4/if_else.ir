@@ -1,0 +1,55 @@
+# Before optimization
+
+main(n:int) returns int
+entry:
+    %1 = > n 0
+    branch %1 then_1 else_3
+then_1:
+    %2 = + n 1
+    r = move %2
+    jump end_if_2
+else_3:
+    %3 = - n 1
+    r = move %3
+    jump end_if_2
+end_if_2:
+    return r
+
+# CFG: entry -> then_1, else_3
+# Live: entry in [n], out [n]
+# CFG: then_1 -> end_if_2
+# Live: then_1 in [n], out [r]
+# CFG: else_3 -> end_if_2
+# Live: else_3 in [n], out [r]
+# CFG: end_if_2 -> -
+# Live: end_if_2 in [r], out [-]
+# Conflicts: -
+# Colors: %1=0, %2=0, %3=0
+
+# After optimization
+
+main(n:int) returns int
+entry:
+    %1 = > n 0
+    branch %1 then_1 else_3
+then_1:
+    %2 = + n 1
+    r = move %2
+    jump end_if_2
+else_3:
+    %3 = - n 1
+    r = move %3
+    jump end_if_2
+end_if_2:
+    return r
+
+# CFG: entry -> then_1, else_3
+# Live: entry in [n], out [n]
+# CFG: then_1 -> end_if_2
+# Live: then_1 in [n], out [r]
+# CFG: else_3 -> end_if_2
+# Live: else_3 in [n], out [r]
+# CFG: end_if_2 -> -
+# Live: end_if_2 in [r], out [-]
+# Conflicts: -
+# Colors: %1=0, %2=0, %3=0

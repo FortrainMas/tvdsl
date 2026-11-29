@@ -1,0 +1,127 @@
+{
+  "node": "program",
+  "items": [
+    {
+      "node": "function",
+      "name": "safe_div",
+      "params": [
+        {
+          "name": "x",
+          "type": "int",
+          "line": 1,
+          "col": 10
+        },
+        {
+          "name": "y",
+          "type": "int",
+          "line": 1,
+          "col": 17
+        }
+      ],
+      "requires": null,
+      "returns": [
+        {
+          "name": "r",
+          "type": "int",
+          "line": 1,
+          "col": 32
+        }
+      ],
+      "ensures": null,
+      "uses": [],
+      "body": {
+        "node": "block",
+        "body": [
+          {
+            "node": "assume",
+            "cond": {
+              "node": "binop",
+              "op": "!=",
+              "left": {
+                "node": "var",
+                "name": "y",
+                "line": 2,
+                "col": 12
+              },
+              "right": {
+                "node": "int",
+                "value": 0,
+                "line": 2,
+                "col": 17
+              },
+              "line": 2,
+              "col": 14
+            },
+            "line": 2,
+            "col": 5
+          },
+          {
+            "node": "assign",
+            "targets": [
+              "r"
+            ],
+            "value": {
+              "node": "binop",
+              "op": "/",
+              "left": {
+                "node": "var",
+                "name": "x",
+                "line": 3,
+                "col": 9
+              },
+              "right": {
+                "node": "var",
+                "name": "y",
+                "line": 3,
+                "col": 13
+              },
+              "line": 3,
+              "col": 11
+            },
+            "line": 3,
+            "col": 5
+          },
+          {
+            "node": "assert",
+            "cond": {
+              "node": "binop",
+              "op": "==",
+              "left": {
+                "node": "binop",
+                "op": "*",
+                "left": {
+                  "node": "var",
+                  "name": "r",
+                  "line": 4,
+                  "col": 12
+                },
+                "right": {
+                  "node": "var",
+                  "name": "y",
+                  "line": 4,
+                  "col": 16
+                },
+                "line": 4,
+                "col": 14
+              },
+              "right": {
+                "node": "var",
+                "name": "x",
+                "line": 4,
+                "col": 21
+              },
+              "line": 4,
+              "col": 18
+            },
+            "line": 4,
+            "col": 5
+          }
+        ],
+        "line": 1,
+        "col": 38
+      },
+      "line": 1,
+      "col": 1
+    }
+  ]
+}

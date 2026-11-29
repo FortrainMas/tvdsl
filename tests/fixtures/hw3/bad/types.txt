@@ -1,0 +1,16 @@
+2:9: operator +: expected int, got int[]
+3:10: unary minus: expected int, got int[]
+4:5: cannot assign a value of type int[] to r of type int
+5:5: cannot assign a value of type int to b of type int[]
+6:9: operator *: expected int, got int[]
+6:13: operator *: expected int, got int[]
+7:9: array access: expected int[], got int
+8:11: array index: expected int, got int[]
+9:9: operator ==: expected int, got int[]
+9:14: operator ==: expected int, got int[]
+10:13: operator <: expected int, got int[]
+11:9: operator ==: expected int, got bool
+11:17: operator ==: expected int, got bool
+12:13: not: expected bool, got int
+13:9: operator and: expected bool, got int
+14:18: operator ->: expected bool, got int

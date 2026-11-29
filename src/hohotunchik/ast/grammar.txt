@@ -1,0 +1,104 @@
+# A = B C declares one production. An empty right-hand side matches no tokens.
+# Token names come from lexer/tokens.txt. The name after -> identifies the AST action.
+%prefer else_part KW_ELSE
+%recover item EOF
+%recover block_statement RBRACE EOF
+%label statement a statement
+%label atom an expression
+%label item an identifier
+
+program = items EOF -> program
+items = item items -> prepend
+items = -> sequence
+
+item = function_keyword IDENT LPAREN params RPAREN item_body -> item
+function_keyword = KW_FUNCTION
+function_keyword =
+params = var_def more_params -> prepend
+params = -> sequence
+more_params = COMMA var_def more_params -> prepend_after_separator
+more_params = -> sequence
+item_body = FATARROW expr SEMI -> formula_body
+item_body = requires_part KW_RETURNS var_def more_params ensures_part uses_part statement -> function_body
+requires_part = KW_REQUIRES expr -> second
+requires_part =
+ensures_part = KW_ENSURES expr -> second
+ensures_part =
+uses_part = KW_USES local_def more_locals -> uses
+uses_part = -> sequence
+more_locals = COMMA local_def more_locals -> prepend_after_separator
+more_locals = -> sequence
+var_def = IDENT COLON type -> variable_definition
+local_def = IDENT local_type -> local_definition
+local_type = COLON type -> second
+local_type =
+type = KW_INT array_type -> type
+array_type = LBRACKET RBRACKET -> array_type
+array_type =
+
+statement = block
+statement = KW_IF LPAREN expr RPAREN statement else_part -> conditional
+statement = KW_WHILE LPAREN expr RPAREN invariant_part statement -> loop
+statement = KW_ASSERT expr SEMI -> assertion
+statement = KW_ASSUME expr SEMI -> assertion
+statement = IDENT assignment -> assignment
+else_part = KW_ELSE statement -> second
+else_part =
+invariant_part = KW_INVARIANT expr -> second
+invariant_part =
+block = LBRACE block_statements RBRACE -> block
+block_statements = block_statement block_statements -> prepend
+block_statements = -> sequence
+block_statement = statement
+assignment = ASSIGN expr SEMI -> assign_one
+assignment = LBRACKET expr RBRACKET indices ASSIGN expr SEMI -> assign_index
+assignment = COMMA IDENT more_targets ASSIGN tuple_value SEMI -> assign_many
+more_targets = COMMA IDENT more_targets -> prepend_after_separator
+more_targets = -> sequence
+tuple_value = expr -> require_call
+
+expr = or_expr implication -> expression
+implication = ARROW expr -> binary_tail
+implication =
+or_expr = and_expr more_or -> infix_chain
+more_or = KW_OR and_expr more_or -> prepend_binary
+more_or = -> sequence
+and_expr = not_expr more_and -> infix_chain
+more_and = KW_AND not_expr more_and -> prepend_binary
+more_and = -> sequence
+not_expr = KW_NOT not_expr -> unary
+not_expr = sum comparison -> expression
+comparison = compare_op sum -> binary_tail
+comparison =
+compare_op = EQ
+compare_op = NE
+compare_op = LT
+compare_op = LE
+compare_op = GT
+compare_op = GE
+sum = term more_sum -> infix_chain
+more_sum = PLUS term more_sum -> prepend_binary
+more_sum = MINUS term more_sum -> prepend_binary
+more_sum = -> sequence
+term = unary more_term -> infix_chain
+more_term = STAR unary more_term -> prepend_binary
+more_term = SLASH unary more_term -> prepend_binary
+more_term = -> sequence
+unary = MINUS unary -> unary
+unary = atom
+atom = INT -> integer
+atom = KW_TRUE -> boolean
+atom = KW_FALSE -> boolean
+atom = LPAREN expr RPAREN -> second
+atom = KW_FORALL LPAREN var_def PIPE expr RPAREN -> quantifier
+atom = KW_EXISTS LPAREN var_def PIPE expr RPAREN -> quantifier
+atom = KW_LENGTH LPAREN args RPAREN -> builtin_call
+atom = IDENT named_expr -> named_expression
+named_expr = LPAREN args RPAREN -> call_suffix
+named_expr = indices -> index_suffix
+indices = LBRACKET expr RBRACKET indices -> prepend_index
+indices = -> sequence
+args = expr more_args -> prepend
+args = -> sequence
+more_args = COMMA expr more_args -> prepend_after_separator
+more_args = -> sequence

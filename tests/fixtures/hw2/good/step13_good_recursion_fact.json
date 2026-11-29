@@ -1,0 +1,137 @@
+{
+  "node": "program",
+  "items": [
+    {
+      "node": "function",
+      "name": "fact",
+      "params": [
+        {
+          "name": "n",
+          "type": "int",
+          "line": 1,
+          "col": 6
+        }
+      ],
+      "requires": {
+        "node": "binop",
+        "op": ">=",
+        "left": {
+          "node": "var",
+          "name": "n",
+          "line": 1,
+          "col": 22
+        },
+        "right": {
+          "node": "int",
+          "value": 0,
+          "line": 1,
+          "col": 27
+        },
+        "line": 1,
+        "col": 24
+      },
+      "returns": [
+        {
+          "name": "r",
+          "type": "int",
+          "line": 1,
+          "col": 37
+        }
+      ],
+      "ensures": null,
+      "uses": [],
+      "body": {
+        "node": "block",
+        "body": [
+          {
+            "node": "if",
+            "cond": {
+              "node": "binop",
+              "op": "==",
+              "left": {
+                "node": "var",
+                "name": "n",
+                "line": 2,
+                "col": 9
+              },
+              "right": {
+                "node": "int",
+                "value": 0,
+                "line": 2,
+                "col": 14
+              },
+              "line": 2,
+              "col": 11
+            },
+            "then": {
+              "node": "assign",
+              "targets": [
+                "r"
+              ],
+              "value": {
+                "node": "int",
+                "value": 1,
+                "line": 2,
+                "col": 21
+              },
+              "line": 2,
+              "col": 17
+            },
+            "else": {
+              "node": "assign",
+              "targets": [
+                "r"
+              ],
+              "value": {
+                "node": "binop",
+                "op": "*",
+                "left": {
+                  "node": "var",
+                  "name": "n",
+                  "line": 2,
+                  "col": 33
+                },
+                "right": {
+                  "node": "call",
+                  "name": "fact",
+                  "args": [
+                    {
+                      "node": "binop",
+                      "op": "-",
+                      "left": {
+                        "node": "var",
+                        "name": "n",
+                        "line": 2,
+                        "col": 42
+                      },
+                      "right": {
+                        "node": "int",
+                        "value": 1,
+                        "line": 2,
+                        "col": 46
+                      },
+                      "line": 2,
+                      "col": 44
+                    }
+                  ],
+                  "line": 2,
+                  "col": 37
+                },
+                "line": 2,
+                "col": 35
+              },
+              "line": 2,
+              "col": 29
+            },
+            "line": 2,
+            "col": 5
+          }
+        ],
+        "line": 1,
+        "col": 43
+      },
+      "line": 1,
+      "col": 1
+    }
+  ]
+}

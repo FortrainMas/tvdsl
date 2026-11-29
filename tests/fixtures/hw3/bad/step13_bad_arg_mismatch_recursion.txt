@@ -1,0 +1,1 @@
+2:9: fact: expected 1 arguments, got 2

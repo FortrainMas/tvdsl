@@ -1,0 +1,3 @@
+2:12: expected '-' or an identifier or an integer or 'exists' or 'false' or 'forall' or 'length' or 'true' or '(', found '*'
+3:13: expected an identifier or an integer or 'exists' or 'false' or 'forall' or 'length' or 'true' or '(' or '-', found '='
+4:8: expected an identifier or an integer or 'exists' or 'false' or 'forall' or 'length' or 'not' or 'true' or '(' or '-', found '<'

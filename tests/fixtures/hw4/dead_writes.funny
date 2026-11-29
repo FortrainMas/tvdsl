@@ -1,0 +1,5 @@
+main(n:int) returns r:int {
+    unused = n * 2;
+    r = n + 5;
+    r = n - 1;
+}

@@ -1,0 +1,3 @@
+main() returns r:int {
+    if (false and 1 / 0 > 0) r = 1; else r = 0;
+}

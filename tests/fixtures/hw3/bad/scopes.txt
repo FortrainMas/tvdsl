@@ -1,0 +1,7 @@
+1:19: name r is undeclared or used before its first assignment
+2:32: name t is undeclared or used before its first assignment
+5:29: name later is undeclared or used before its first assignment
+7:27: name x is already declared
+8:36: name k is already declared
+9:39: name m is undeclared or used before its first assignment
+12:23: name y is undeclared or used before its first assignment

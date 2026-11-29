@@ -1,0 +1,57 @@
+# Before optimization
+
+main(a:int, b:int) returns int
+entry:
+    %2 = * 3 4
+    %1 = + 2 %2
+    gate = move %1
+    %3 = + a b
+    unused = move %3
+    %4 = > gate 10
+    branch %4 then_1 else_3
+then_1:
+    %7 = * 2 3
+    %6 = + a %7
+    %8 = + b 1
+    %5 = * %6 %8
+    r = move %5
+    jump end_if_2
+else_3:
+    r = move 99
+    jump end_if_2
+end_if_2:
+    return r
+
+# CFG: entry -> then_1, else_3
+# Live: entry in [a, b], out [a, b]
+# CFG: then_1 -> end_if_2
+# Live: then_1 in [a, b], out [r]
+# CFG: else_3 -> end_if_2
+# Live: else_3 in [-], out [r]
+# CFG: end_if_2 -> -
+# Live: end_if_2 in [r], out [-]
+# Conflicts: %6--%8
+# Colors: %1=0, %2=0, %3=0, %4=0, %5=0, %6=0, %7=0, %8=1
+
+# After optimization
+
+main(a:int, b:int) returns int
+entry:
+    jump then_1
+then_1:
+    %6 = + a 6
+    %8 = + b 1
+    %5 = * %6 %8
+    r = move %5
+    jump end_if_2
+end_if_2:
+    return r
+
+# CFG: entry -> then_1
+# Live: entry in [a, b], out [a, b]
+# CFG: then_1 -> end_if_2
+# Live: then_1 in [a, b], out [r]
+# CFG: end_if_2 -> -
+# Live: end_if_2 in [r], out [-]
+# Conflicts: %6--%8
+# Colors: %5=0, %6=0, %8=1

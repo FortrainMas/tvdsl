@@ -1,0 +1,4 @@
+main(n:int) returns r:int {
+    r = n;
+    if (n < 0) r = -n;
+}

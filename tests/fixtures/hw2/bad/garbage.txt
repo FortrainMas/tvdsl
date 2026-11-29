@@ -1,0 +1,1 @@
+1:1: expected end of file or an identifier or 'function', found ')'

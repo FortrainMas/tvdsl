@@ -1,0 +1,53 @@
+# Before optimization
+
+swap(a:int, b:int) returns int, int
+entry:
+    x = move b
+    y = move a
+    return x y
+
+# CFG: entry -> -
+# Live: entry in [a, b], out [-]
+# Conflicts: -
+# Colors: -
+
+main() returns int
+entry:
+    %1 = call swap 1 2
+    x = tuple_get %1 0
+    y = tuple_get %1 1
+    %2 = - x y
+    r = move %2
+    return r
+
+# CFG: entry -> -
+# Live: entry in [-], out [-]
+# Conflicts: -
+# Colors: %1=0, %2=0
+
+# After optimization
+
+swap(a:int, b:int) returns int, int
+entry:
+    x = move b
+    y = move a
+    return x y
+
+# CFG: entry -> -
+# Live: entry in [a, b], out [-]
+# Conflicts: -
+# Colors: -
+
+main() returns int
+entry:
+    %1 = call swap 1 2
+    x = tuple_get %1 0
+    y = tuple_get %1 1
+    %2 = - x y
+    r = move %2
+    return r
+
+# CFG: entry -> -
+# Live: entry in [-], out [-]
+# Conflicts: -
+# Colors: %1=0, %2=0
