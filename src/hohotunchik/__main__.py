@@ -1,21 +1,17 @@
 import argparse
 import json
 from pathlib import Path
-import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
 
 from .ast import build_frontend
 from .ir.lower import lower
-from .ir.optimize import optimize
 from .ir.report import ir_report, render_report
-from .jvm import compile_module, run_module
 from .lexer import build_lexer
 
 
 def command_line():
-    parser = argparse.ArgumentParser(prog="hohotunchik", description="Компилятор Funny для JVM")
+    parser = argparse.ArgumentParser(prog="hohotunchik", description="Построение и оптимизация IR для Funny")
     commands = parser.add_subparsers(dest="command", required=True)
 
     def command(name, description):
@@ -26,15 +22,8 @@ def command_line():
     command("lex", "напечатать токены с позициями")
     command("parse", "напечатать AST")
     command("check", "напечатать AST с типами")
-    command("ir", "напечатать IR, CFG, живость и раскраску до и после оптимизаций")
-    compile_command = command("compile", "сгенерировать JVM .class")
-    compile_command.add_argument("-o", "--output", type=Path, default=Path("out"))
-    compile_command.add_argument("--class-name", default="FunnyModule")
-    run = command("run", "скомпилировать и вызвать функцию на JVM")
-    run.add_argument("method", help="имя функции Funny")
-    run.add_argument("arguments", nargs="*", help="целые числа или массивы вида [1,2]")
-    for subparser in (compile_command, run):
-        subparser.add_argument("--no-opt", action="store_true", help="использовать IR до оптимизаций")
+    ir = command("ir", "напечатать IR, CFG, живость и раскраску")
+    ir.add_argument("--no-opt", action="store_true", help="показать только IR до оптимизаций")
     return parser
 
 
@@ -50,6 +39,7 @@ def main(argv: list[str] | None = None) -> int:
 def ir_builder(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ir-builder", description="Show Funny IR and analysis before and after optimization")
     parser.add_argument("source", type=Path, help="Funny source file")
+    parser.add_argument("--no-opt", action="store_true", help="show only the unoptimized IR")
     parser.set_defaults(command="ir")
     return run_command(parser.parse_args(argv), text_ir=True)
 
@@ -57,7 +47,7 @@ def ir_builder(argv: list[str] | None = None) -> int:
 def hw4_tests() -> int:
     tests_dir = Path(__file__).resolve().parents[2] / "tests"
     if not (tests_dir / "test_ir.py").is_file():
-        print("hw4-tests: run from the project source checkout", file=sys.stderr)
+        print("hw4-tests: run from the HW4 source checkout", file=sys.stderr)
         return 1
     suite = unittest.defaultTestLoader.discover(str(tests_dir), pattern="test_ir*.py")
     result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -84,24 +74,13 @@ def run_command(args: argparse.Namespace, *, text_ir: bool = False) -> int:
             return 0
 
         assert ast is not None
-        functions = lower(ast)
-        if args.command == "ir":
-            report = ir_report(functions)
-            if text_ir:
-                print(render_report(report), end="")
-            else:
-                print(json.dumps(report, ensure_ascii=False, indent=2))
-            return 0
-        if not args.no_opt:
-            functions = [optimize(function) for function in functions]
-        if args.command == "compile":
-            print(compile_module(functions, args.class_name, args.output))
-            return 0
-
-        with TemporaryDirectory(prefix="hohotunchik-") as directory:
-            output = compile_module(functions, "FunnyModule", directory)
-            return run_module(output, args.method, args.arguments)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        report = ir_report(lower(ast), include_optimized=not args.no_opt)
+        if text_ir:
+            print(render_report(report), end="")
+        else:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    except (OSError, ValueError) as error:
         command = "ir-builder" if text_ir else "hohotunchik"
         print(f"{command}: {error}", file=sys.stderr)
         return 1

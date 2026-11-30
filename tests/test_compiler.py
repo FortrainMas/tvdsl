@@ -1,8 +1,8 @@
 from pathlib import Path
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import unittest
+
+from ir_execution import execute
 
 from hohotunchik.ast import build_frontend
 from hohotunchik.ast.ll1 import LL1Parser
@@ -10,7 +10,6 @@ from hohotunchik.ast.read_grammar import read_grammar
 from hohotunchik.ir.analysis import report
 from hohotunchik.ir.lower import lower
 from hohotunchik.ir.optimize import optimize
-from hohotunchik.jvm import java_tool
 from hohotunchik.lexer import build_lexer
 
 
@@ -125,41 +124,31 @@ class FrontendTests(unittest.TestCase):
         self.assertIn("/", divisions)
 
 
-class JvmTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        for executable in ("java", "javac"):
-            try:
-                result = subprocess.run([java_tool(executable), "-version"], capture_output=True)
-            except FileNotFoundError as error:
-                raise unittest.SkipTest("для JVM-тестов нужен JDK") from error
-            if result.returncode:
-                raise unittest.SkipTest("для JVM-тестов нужен JDK")
-
+class IRExecutionTests(unittest.TestCase):
     def test_outputs_and_exceptions_match_before_and_after_optimization(self):
         cases = [
-            ("fact", ["5"], "120"),
-            ("modified", ["[3, 2]"], "[7, 2]"),
-            ("original", ["[3, 2]"], "3"),
-            ("pair", ["-2"], "[-3, -1]"),
-            ("unpack", ["-2"], "-4"),
-            ("sum", ["4"], "17"),
-            ("overflow", [], "-2147483648"),
-            ("short_circuit", [], "1"),
-            ("divide", ["0"], "ArithmeticException"),
-            ("bad_index", ["[1]"], "ArrayIndexOutOfBoundsException"),
+            ("fact", (5,), 120),
+            ("modified", ((3, 2),), (7, 2)),
+            ("original", ((3, 2),), 3),
+            ("pair", (-2,), (-3, -1)),
+            ("unpack", (-2,), -4),
+            ("sum", (4,), 17),
+            ("overflow", (), -2147483648),
+            ("short_circuit", (), 1),
+            ("divide", (0,), ZeroDivisionError),
+            ("bad_index", ((1,),), IndexError),
         ]
-        with TemporaryDirectory() as temporary:
-            path = Path(temporary) / "program.funny"
-            path.write_text(PROGRAM, encoding="utf-8")
-            for flags in ([], ["--no-opt"]):
-                for method, args, expected in cases:
-                    with self.subTest(method=method, flags=flags):
-                        command = [sys.executable, "-m", "hohotunchik", "run", *flags, str(path), method, *args]
-                        result = subprocess.run(command, capture_output=True, text=True)
-                        if expected.endswith("Exception"):
-                            self.assertNotEqual(result.returncode, 0)
-                            self.assertIn(expected, result.stderr)
-                        else:
-                            self.assertEqual(result.returncode, 0, result.stderr)
-                            self.assertEqual(result.stdout.strip(), expected)
+        ast, diagnostics = build_frontend().check(PROGRAM)
+        self.assertEqual(diagnostics, [])
+        assert ast is not None
+        original = lower(ast)
+        optimized = [optimize(function) for function in original]
+
+        for stage, functions in (("before", original), ("after", optimized)):
+            for name, arguments, expected in cases:
+                with self.subTest(function=name, stage=stage):
+                    if isinstance(expected, type):
+                        with self.assertRaises(expected):
+                            execute(functions, name, arguments)
+                    else:
+                        self.assertEqual(execute(functions, name, arguments), expected)

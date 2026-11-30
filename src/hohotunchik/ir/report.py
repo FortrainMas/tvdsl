@@ -10,11 +10,14 @@ class FunctionReport(AnalysisReport):
 type IRReport = dict[str, dict[str, FunctionReport]]
 
 
-def ir_report(functions: list[Function]) -> IRReport:
+def ir_report(functions: list[Function], *, include_optimized: bool = True) -> IRReport:
     def stage(items: list[Function]) -> dict[str, FunctionReport]:
         return {function.name: {"ir": str(function).splitlines(), **report(function)} for function in items}
 
-    return {"before": stage(functions), "after": stage([optimize(function) for function in functions])}
+    stages = {"before": stage(functions)}
+    if include_optimized:
+        stages["after"] = stage([optimize(function) for function in functions])
+    return stages
 
 
 def render_report(report: IRReport) -> str:

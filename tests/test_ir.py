@@ -7,14 +7,16 @@ import sys
 from tempfile import TemporaryDirectory
 from textwrap import dedent
 import unittest
+from unittest.mock import patch
+
+from ir_execution import execute
 
 from hohotunchik.__main__ import ir_builder
-from hohotunchik.ast import ProgramAST
+from hohotunchik.ast import ProgramAST, build_frontend
 from hohotunchik.ir.analysis import color, interference, liveness, report
 from hohotunchik.ir.lower import lower
 from hohotunchik.ir.model import BasicBlock, Function, Instruction
 from hohotunchik.ir.optimize import optimize
-from hohotunchik.jvm import java_tool
 
 
 SHOWCASE = Path(__file__).with_name("fixtures") / "hw4" / "optimization_showcase.funny"
@@ -182,25 +184,25 @@ class IRCommandTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(output.getvalue(), SHOWCASE.with_suffix(".ir").read_text(encoding="utf-8"))
 
-    def test_showcase_returns_same_result_before_and_after_optimization(self):
-        try:
-            java = subprocess.run([java_tool("java"), "-version"], capture_output=True, timeout=10)
-        except FileNotFoundError:
-            self.skipTest("The JVM comparison requires a JDK")
-        if java.returncode:
-            self.skipTest("The JVM comparison requires a JDK")
+    def test_ir_builder_no_opt_skips_optimization(self):
+        output = StringIO()
+        with patch("hohotunchik.ir.report.optimize") as optimizer, redirect_stdout(output):
+            status = ir_builder(["--no-opt", str(SHOWCASE)])
+        self.assertEqual(status, 0)
+        optimizer.assert_not_called()
+        snapshot = SHOWCASE.with_suffix(".ir").read_text(encoding="utf-8")
+        self.assertEqual(output.getvalue(), snapshot.split("\n# After optimization", 1)[0].rstrip() + "\n")
 
-        for flags in ([], ["--no-opt"]):
-            for arguments, expected in ((["2", "3"], "32"), (["-6", "20"], "0")):
-                with self.subTest(flags=flags, arguments=arguments):
-                    result = subprocess.run(
-                        [sys.executable, "-m", "hohotunchik", "run", *flags, str(SHOWCASE), "main", *arguments],
-                        capture_output=True,
-                        encoding="utf-8",
-                        timeout=10,
-                    )
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertEqual(result.stdout.strip(), expected)
+    def test_showcase_returns_same_result_before_and_after_optimization(self):
+        ast, diagnostics = build_frontend().check(SHOWCASE.read_text(encoding="utf-8"))
+        self.assertEqual(diagnostics, [])
+        assert ast is not None
+        original = lower(ast)
+        optimized = [optimize(function) for function in original]
+        for stage, functions in (("before", original), ("after", optimized)):
+            for arguments, expected in (((2, 3), 32), ((-6, 20), 0)):
+                with self.subTest(stage=stage, arguments=arguments):
+                    self.assertEqual(execute(functions, "main", arguments), expected)
 
     def test_funny_source_produces_optimized_and_colored_ir(self):
         source = dedent("""\
