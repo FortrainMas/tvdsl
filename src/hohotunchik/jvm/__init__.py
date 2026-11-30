@@ -1,7 +1,9 @@
+from collections.abc import Sequence
 import os
 from pathlib import Path
 import subprocess
 
+from ..ir.model import Function
 from .emit import ARRAY, emit_class
 
 
@@ -9,12 +11,12 @@ RUNTIME = Path(__file__).with_name(f"{ARRAY}.java")
 RUNNER = Path(__file__).with_name("Runner.java")
 
 
-def java_tool(name):
+def java_tool(name: str) -> str:
     java_home = os.environ.get("JAVA_HOME")
     return str(Path(java_home) / "bin" / name) if java_home else name
 
 
-def install_runtime(output_dir: Path):
+def install_runtime(output_dir: Path) -> None:
     if not (output_dir / f"{ARRAY}.class").is_file():
         subprocess.run(
             [java_tool("javac"), "--release", "8", "-Xlint:-options", "-d", str(output_dir), str(RUNTIME)],
@@ -22,7 +24,7 @@ def install_runtime(output_dir: Path):
         )
 
 
-def compile_module(functions, class_name: str, output_dir: str | Path) -> Path:
+def compile_module(functions: Sequence[Function], class_name: str, output_dir: str | Path) -> Path:
     data = emit_class(functions, class_name)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

@@ -1,48 +1,58 @@
+from collections.abc import Hashable
 from struct import pack, pack_into
 
 
 class ConstantPool:
-    def __init__(self):
-        self.entries = []
-        self.index = {}
+    def __init__(self) -> None:
+        self.entries: list[bytes] = []
+        self.index: dict[bytes, int] = {}
 
-    def add(self, tag, payload):
+    def add(self, tag: int, payload: bytes) -> int:
+        """Return the one-based index of the encoded entry."""
         entry = bytes([tag]) + payload
         if entry not in self.index:
             self.entries.append(entry)
             self.index[entry] = len(self.entries)
         return self.index[entry]
 
-    def utf8(self, value):
-        # Имена Funny, имена рантайма и дескрипторы состоят из ASCII.
+    def utf8(self, value: str) -> int:
+        # Funny identifiers, runtime names, and descriptors use ASCII.
         data = value.encode("ascii")
         return self.add(1, pack(">H", len(data)) + data)
 
-    def integer(self, value):
+    def integer(self, value: int) -> int:
         return self.add(3, pack(">i", value))
 
-    def class_ref(self, name):
+    def class_ref(self, name: str) -> int:
         return self.add(7, pack(">H", self.utf8(name)))
 
-    def method_ref(self, owner, name, descriptor):
+    def method_ref(self, owner: str, name: str, descriptor: str) -> int:
+        """Return the constant pool index of a method reference."""
         signature = self.add(12, pack(">HH", self.utf8(name), self.utf8(descriptor)))
         return self.add(10, pack(">HH", self.class_ref(owner), signature))
 
-    def to_bytes(self):
+    def to_bytes(self) -> bytes:
         if len(self.entries) >= 65535:
-            raise ValueError("таблица констант JVM переполнена")
+            raise ValueError("JVM constant pool limit exceeded")
         return pack(">H", len(self.entries) + 1) + b"".join(self.entries)
 
 
 class ClassFile:
-    def __init__(self, name):
+    def __init__(self, name: str) -> None:
         self.pool = ConstantPool()
         self.class_index = self.pool.class_ref(name)
         self.super_index = self.pool.class_ref("java/lang/Object")
         self.code_index = self.pool.utf8("Code")
-        self.methods = []
+        self.methods: list[bytes] = []
 
-    def add_method(self, name, descriptor, code, max_stack, max_locals):
+    def add_method(
+        self,
+        name: str,
+        descriptor: str,
+        code: bytes,
+        max_stack: int,
+        max_locals: int,
+    ) -> None:
         method_name = self.pool.utf8(name)
         signature = self.pool.utf8(descriptor)
         method = pack(">HHHH", 0x0009, method_name, signature, 1)  # public static
@@ -50,8 +60,8 @@ class ClassFile:
         attribute = pack(">HI", self.code_index, len(contents)) + contents
         self.methods.append(method + attribute)
 
-    def to_bytes(self):
-        # Версия 49 проверяется по выводу типов, поэтому StackMapTable не нужен.
+    def to_bytes(self) -> bytes:
+        # Class file version 49 lets the JVM infer types during verification.
         header = pack(">IHH", 0xCAFEBABE, 0, 49)
         class_info = pack(">HHHHHH", 0x0031, self.class_index, self.super_index, 0, 0, len(self.methods))
         return header + self.pool.to_bytes() + class_info + b"".join(self.methods) + pack(">H", 0)
@@ -71,25 +81,25 @@ OPCODE = {
 
 
 class Bytecode:
-    def __init__(self, pool):
+    def __init__(self, pool: ConstantPool) -> None:
         self.pool = pool
         self.code = bytearray()
-        self.labels = {}
-        self.branches = []
+        self.labels: dict[Hashable, int] = {}
+        self.branches: list[tuple[int, Hashable, int]] = []
 
-    def emit(self, operation, operands=b""):
+    def emit(self, operation: str, operands: bytes = b"") -> None:
         self.code.append(OPCODE[operation])
         self.code.extend(operands)
 
-    def mark(self, label):
+    def mark(self, label: Hashable) -> None:
         self.labels[label] = len(self.code)
 
-    def jump(self, operation, label):
+    def jump(self, operation: str, label: Hashable) -> None:
         size = 4 if operation == "goto_w" else 2
         self.branches.append((len(self.code), label, size))
         self.emit(operation, bytes(size))
 
-    def constant(self, value):
+    def constant(self, value: int) -> None:
         if -1 <= value <= 5:
             self.code.append(0x03 + value)  # iconst_m1 … iconst_5
         elif -128 <= value <= 127:
@@ -99,22 +109,22 @@ class Bytecode:
         else:
             self.emit("ldc_w", pack(">H", self.pool.integer(value)))
 
-    def local(self, operation, slot):
+    def local(self, operation: str, slot: int) -> None:
         if slot <= 255:
             self.emit(operation, bytes([slot]))
         else:
             self.emit("wide", pack(">BH", OPCODE[operation], slot))
 
-    def invoke(self, operation, owner, method, descriptor):
+    def invoke(self, operation: str, owner: str, method: str, descriptor: str) -> None:
         index = self.pool.method_ref(owner, method, descriptor)
         self.emit(operation, pack(">H", index))
 
-    def class_operand(self, operation, name):
+    def class_operand(self, operation: str, name: str) -> None:
         self.emit(operation, pack(">H", self.pool.class_ref(name)))
 
-    def finish(self):
+    def finish(self) -> bytes:
         if len(self.code) >= 65536:
-            raise ValueError("код метода JVM превышает 65535 байт")
+            raise ValueError("JVM method bytecode exceeds 65535 bytes")
         for start, target, size in self.branches:
             offset = self.labels[target] - start
             pack_into(">i" if size == 4 else ">h", self.code, start + 1, offset)

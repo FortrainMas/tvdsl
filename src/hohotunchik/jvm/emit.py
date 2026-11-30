@@ -1,6 +1,8 @@
+from collections.abc import Sequence
 import re
 
-from .classfile import Bytecode, ClassFile
+from ..ir.model import Function, Instruction, Operand
+from .classfile import Bytecode, ClassFile, ConstantPool
 
 
 ARRAY = "ImmutableIntArray"
@@ -20,33 +22,40 @@ COMPARE = {
 }
 
 
-def method_descriptor(function):
+def method_descriptor(function: Function) -> str:
     params = "".join(DESCRIPTOR[function.types[name]] for name in function.params)
     return f"({params}){DESCRIPTOR[function.result_type]}"
 
 
 class MethodEmitter:
-    def __init__(self, function, owner, signatures, pool):
+    def __init__(
+        self,
+        function: Function,
+        owner: str,
+        signatures: dict[str, str],
+        pool: ConstantPool,
+    ) -> None:
         self.function = function
         self.owner = owner
         self.signatures = signatures
         self.code = Bytecode(pool)
         self.slots = {name: index for index, name in enumerate(function.types)}
 
-    def load(self, operand):
+    def load(self, operand: Operand) -> None:
         if isinstance(operand, int):
             self.code.constant(operand)
         else:
             operation = "iload" if self.function.types[operand] in NUMERIC else "aload"
             self.code.local(operation, self.slots[operand])
 
-    def store(self, destination):
+    def store(self, destination: str) -> None:
         operation = "istore" if self.function.types[destination] in NUMERIC else "astore"
         self.code.local(operation, self.slots[destination])
 
-    def emit(self):
+    def emit(self) -> tuple[bytes, int, int]:
+        """Return the bytecode, maximum stack depth, and number of local slots."""
         if len(self.function.params) > 255 or len(self.slots) > 65535:
-            raise ValueError(f"{self.function.name}: превышен предел параметров или локальных переменных JVM")
+            raise ValueError(f"{self.function.name}: JVM parameter or local variable limit exceeded")
         for name, type_name in self.function.types.items():
             if name in self.function.params or name.startswith("%"):
                 continue
@@ -56,7 +65,7 @@ class MethodEmitter:
                 self.code.emit("aconst_null")
             self.store(name)
 
-        max_stack = 4  # При упаковке кортежа: массив, копия массива, индекс, значение.
+        max_stack = 4  # Tuple packing uses the array reference twice, the index, and the value.
         for block in self.function.blocks:
             self.code.mark(block.label)
             for instruction in block.instructions:
@@ -64,7 +73,7 @@ class MethodEmitter:
                 self.instruction(instruction)
         return self.code.finish(), max_stack, len(self.slots)
 
-    def instruction(self, instruction):
+    def instruction(self, instruction: Instruction) -> None:
         op = instruction.op
         if op == "return":
             self.return_values(instruction.operands)
@@ -83,6 +92,9 @@ class MethodEmitter:
             self.code.mark(jump_to_no)
             self.code.jump("goto_w", no)
             return
+        result = instruction.result
+        if result is None:
+            raise ValueError(f"IR instruction {op!r} requires a result")
         if op in ARITHMETIC:
             self.code.emit(ARITHMETIC[op])
         elif op in COMPARE:
@@ -92,6 +104,8 @@ class MethodEmitter:
             self.code.emit("ixor")
         elif op == "call":
             callee = instruction.callee
+            if callee is None:
+                raise ValueError("IR call instruction requires a callee")
             self.code.invoke("invokestatic", self.owner, callee, self.signatures[callee])
         elif op == "get":
             self.code.invoke("invokevirtual", ARRAY, "get", "(I)I")
@@ -100,12 +114,15 @@ class MethodEmitter:
         elif op == "with":
             self.code.invoke("invokevirtual", ARRAY, "with", f"(II)L{ARRAY};")
         elif op == "tuple_get":
-            self.tuple_get(instruction.operands[0], instruction.result)
+            source = instruction.operands[0]
+            if not isinstance(source, str):
+                raise ValueError("IR tuple_get instruction requires a tuple variable")
+            self.tuple_get(source, result)
         elif op != "move":
-            raise ValueError(f"неподдерживаемая инструкция IR {op}")
-        self.store(instruction.result)
+            raise ValueError(f"unsupported IR instruction {op}")
+        self.store(result)
 
-    def compare(self, operation):
+    def compare(self, operation: str) -> None:
         yes = object()
         done = object()
         self.code.jump(operation, yes)
@@ -115,7 +132,7 @@ class MethodEmitter:
         self.code.constant(1)
         self.code.mark(done)
 
-    def tuple_get(self, source, destination):
+    def tuple_get(self, source: str, destination: str) -> None:
         if self.function.types[source] == "tuple":
             self.code.emit("iaload")
         else:
@@ -126,7 +143,7 @@ class MethodEmitter:
             else:
                 self.code.class_operand("checkcast", ARRAY)
 
-    def return_values(self, operands):
+    def return_values(self, operands: tuple[Operand, ...]) -> None:
         type_name = self.function.result_type
         if len(operands) == 1:
             self.load(operands[0])
@@ -150,9 +167,9 @@ class MethodEmitter:
         self.code.emit("areturn")
 
 
-def emit_class(functions, class_name: str) -> bytes:
+def emit_class(functions: Sequence[Function], class_name: str) -> bytes:
     if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", class_name) or class_name == ARRAY:
-        raise ValueError(f"недопустимое имя JVM-класса: {class_name!r}")
+        raise ValueError(f"invalid JVM class name: {class_name!r}")
     class_file = ClassFile(class_name)
     signatures = {function.name: method_descriptor(function) for function in functions}
     for function in functions:

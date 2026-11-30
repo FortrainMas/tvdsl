@@ -10,10 +10,11 @@ class Runner {
         Method method = Arrays.stream(module.getDeclaredMethods())
             .filter(candidate -> candidate.getName().equals(args[1]))
             .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Неизвестная функция: " + args[1]));
+            .orElseThrow(() -> new IllegalArgumentException("Unknown function: " + args[1]));
         Class<?>[] types = method.getParameterTypes();
         if (args.length - 2 != types.length) {
-            throw new IllegalArgumentException("Ожидалось аргументов: " + types.length);
+            throw new IllegalArgumentException(
+                "Wrong number of arguments: expected " + types.length + ", got " + (args.length - 2));
         }
 
         Object[] values = new Object[types.length];
@@ -40,7 +41,7 @@ class Runner {
             return Integer.valueOf(text);
         }
         if (!text.startsWith("[") || !text.endsWith("]")) {
-            throw new IllegalArgumentException("Ожидался массив вида [1, 2, 3]: " + text);
+            throw new IllegalArgumentException("Expected an array such as [1, 2, 3]: " + text);
         }
         String contents = text.substring(1, text.length() - 1).trim();
         int[] values = contents.isEmpty()

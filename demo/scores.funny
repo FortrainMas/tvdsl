@@ -1,0 +1,15 @@
+stats(scores:int[]) returns total:int, best:int {
+    total = 0;
+    best = scores[0];
+    i = 0;
+    while (i < length(scores)) {
+        total = total + scores[i];
+        if (scores[i] > best) best = scores[i];
+        i = i + 1;
+    }
+}
+
+improveFirst(scores:int[], bonus:int) returns improved:int[] {
+    improved = scores;
+    improved[0] = improved[0] + bonus;
+}
