@@ -1,3 +1,0 @@
-main() returns r:int {
-    r = 2147483647 + 1;
-}

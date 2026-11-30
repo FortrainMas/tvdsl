@@ -1,0 +1,4 @@
+main(a:int, b:int, c:int) returns r:int {
+    dead = (a + 1) * ((b + 2) * (c + 3));
+    r = (a + 4) * (b + 5) + c;
+}
