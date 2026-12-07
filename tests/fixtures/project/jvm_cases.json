@@ -1,0 +1,54 @@
+{
+  "control_flow.funny": [
+    {"function": "fact", "args": ["5"], "stdout": "120"},
+    {"function": "sum", "args": ["4"], "stdout": "17"},
+    {"function": "overflow", "args": [], "stdout": "-2147483648"},
+    {"function": "short_circuit", "args": [], "stdout": "1"},
+    {"function": "optionalValue", "args": ["-1"], "stdout": "0"},
+    {"function": "optionalValue", "args": ["3"], "stdout": "3"}
+  ],
+  "tuple_calls.funny": [
+    {"function": "pair", "args": ["-2"], "stdout": "[-3, -1]"},
+    {"function": "unpack", "args": ["-2"], "stdout": "-4"}
+  ],
+  "classfile.funny": [
+    {"function": "firstAndLength", "args": ["[9, 4, 12]"], "stdout": "[9, 3]"}
+  ],
+  "array_loop.funny": [
+    {"function": "squares", "args": ["0"], "stdout": "[]"},
+    {"function": "squares", "args": ["4"], "stdout": "[0, 1, 4, 9]"}
+  ],
+  "mutual_recursion.funny": [
+    {"function": "even", "args": ["8"], "stdout": "1"},
+    {"function": "odd", "args": ["8"], "stdout": "0"}
+  ],
+  "growarray.funny": [
+    {"function": "first", "args": [], "stdout": "[42]"},
+    {"function": "grow", "args": [], "stdout": "[42, 0, 0, 17]"},
+    {"function": "copyAndGrow", "args": ["[3, 2]", "0", "7"], "stdout": "[7, 2]"},
+    {"function": "copyAndGrow", "args": ["[42]", "3", "17"], "stdout": "[42, 0, 0, 17]"},
+    {"function": "originalFirst", "args": ["[3, 2]"], "stdout": "3"},
+    {"function": "appendAndSize", "args": ["[3, 5]", "7"], "stdout": "[3, [3, 5, 7]]"},
+    {"function": "unpackMixed", "args": ["[3, 5]", "7"], "stdout": "10"}
+  ],
+  "contracts.funny": [
+    {"function": "triangular", "args": ["0"], "stdout": "0"},
+    {"function": "triangular", "args": ["5"], "stdout": "15"}
+  ],
+  "reverse.funny": [
+    {"function": "main", "args": ["[7]", "1"], "stdout": "[7]"},
+    {"function": "main", "args": ["[1, 2, 3, 4]", "4"], "stdout": "[4, 3, 2, 1]"},
+    {"function": "main", "args": ["[1, 2, 3, 4, 5]", "5"], "stdout": "[5, 4, 3, 2, 1]"}
+  ],
+  "sqrt.funny": [
+    {"function": "main", "args": ["0"], "stdout": "0"},
+    {"function": "main", "args": ["25"], "stdout": "5"},
+    {"function": "main", "args": ["26"], "stdout": "5"}
+  ],
+  "runtime_errors.funny": [
+    {"function": "divide", "args": ["0"], "exception": "java.lang.ArithmeticException"},
+    {"function": "readAt", "args": ["[42]", "1"], "exception": "java.lang.ArrayIndexOutOfBoundsException"},
+    {"function": "readAt", "args": ["[42]", "-1"], "exception": "java.lang.ArrayIndexOutOfBoundsException"},
+    {"function": "writeAt", "args": ["[42]", "-1"], "exception": "java.lang.ArrayIndexOutOfBoundsException"}
+  ]
+}

@@ -1,0 +1,24 @@
+fact(n:int) returns r:int {
+    if (n <= 1) r = 1; else r = n * fact(n - 1);
+}
+
+sum(n:int) returns r:int {
+    r = 1 + 2 * 3;
+    i = n;
+    while (i > 0) {
+        r = r + i;
+        i = i - 1;
+    }
+}
+
+overflow() returns r:int {
+    r = 2147483647 + 1;
+}
+
+short_circuit() returns r:int {
+    if (true or 1 / 0 > 0) r = 1; else r = 0;
+}
+
+optionalValue(n:int) returns r:int {
+    if (n > 0) r = n;
+}

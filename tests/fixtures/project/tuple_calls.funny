@@ -1,0 +1,9 @@
+pair(n:int) returns lo:int, hi:int {
+    hi = n + 1;
+    lo = n - 1;
+}
+
+unpack(n:int) returns r:int {
+    lo, hi = pair(n);
+    r = lo + hi;
+}

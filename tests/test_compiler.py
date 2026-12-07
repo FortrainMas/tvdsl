@@ -1,6 +1,4 @@
 from pathlib import Path
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -10,48 +8,10 @@ from hohotunchik.ast.read_grammar import read_grammar
 from hohotunchik.ir.analysis import report
 from hohotunchik.ir.lower import lower
 from hohotunchik.ir.optimize import optimize
-from hohotunchik.jvm import java_tool
 from hohotunchik.lexer import build_lexer
 
 
-PROGRAM = """
-fact(n:int) returns r:int {
-    if (n <= 1) r = 1; else r = n * fact(n - 1);
-}
-modified(a:int[]) returns b:int[] {
-    b = a;
-    b[0] = 7;
-}
-original(a:int[]) returns r:int {
-    b = modified(a);
-    r = a[0];
-}
-pair(n:int) returns lo:int, hi:int {
-    hi = n + 1;
-    lo = n - 1;
-}
-unpack(n:int) returns r:int {
-    lo, hi = pair(n);
-    r = lo + hi;
-}
-sum(n:int) returns r:int {
-    r = 1 + 2 * 3;
-    i = n;
-    while (i > 0) { r = r + i; i = i - 1; }
-}
-divide(n:int) returns r:int {
-    unused = 1 / n;
-    r = 10;
-}
-bad_index(a:int[]) returns r:int {
-    unused = a[-1];
-    r = 10;
-}
-overflow() returns r:int { r = 2147483647 + 1; }
-short_circuit() returns r:int {
-    if (true or 1 / 0 > 0) r = 1; else r = 0;
-}
-"""
+PROJECT = Path(__file__).with_name("fixtures") / "project"
 
 
 class FrontendTests(unittest.TestCase):
@@ -109,10 +69,10 @@ class FrontendTests(unittest.TestCase):
         self.assertIn("name unknown is undeclared", semantic[1].message)
 
     def test_ir_analysis_and_optimization(self):
-        ast, diagnostics = self.frontend.check(PROGRAM)
+        source = (PROJECT / "control_flow.funny").read_text(encoding="utf-8")
+        ast, diagnostics = self.frontend.check(source)
         self.assertEqual(diagnostics, [])
-        functions = {function.name: function for function in lower(ast)}
-        original = functions["sum"]
+        original = next(function for function in lower(ast) if function.name == "sum")
         optimized = optimize(original)
         before, after = report(original), report(optimized)
         self.assertLess(after["metrics"]["instructions"], before["metrics"]["instructions"])
@@ -121,45 +81,3 @@ class FrontendTests(unittest.TestCase):
         for temporary, neighbors in before["interference"].items():
             for neighbor in neighbors:
                 self.assertNotEqual(before["colors"][temporary], before["colors"][neighbor])
-        divisions = [item.op for block in optimize(functions["divide"]).blocks for item in block.instructions]
-        self.assertIn("/", divisions)
-
-
-class JvmTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        for executable in ("java", "javac"):
-            try:
-                result = subprocess.run([java_tool(executable), "-version"], capture_output=True)
-            except FileNotFoundError as error:
-                raise unittest.SkipTest("для JVM-тестов нужен JDK") from error
-            if result.returncode:
-                raise unittest.SkipTest("для JVM-тестов нужен JDK")
-
-    def test_outputs_and_exceptions_match_before_and_after_optimization(self):
-        cases = [
-            ("fact", ["5"], "120"),
-            ("modified", ["[3, 2]"], "[7, 2]"),
-            ("original", ["[3, 2]"], "3"),
-            ("pair", ["-2"], "[-3, -1]"),
-            ("unpack", ["-2"], "-4"),
-            ("sum", ["4"], "17"),
-            ("overflow", [], "-2147483648"),
-            ("short_circuit", [], "1"),
-            ("divide", ["0"], "ArithmeticException"),
-            ("bad_index", ["[1]"], "ArrayIndexOutOfBoundsException"),
-        ]
-        with TemporaryDirectory() as temporary:
-            path = Path(temporary) / "program.funny"
-            path.write_text(PROGRAM, encoding="utf-8")
-            for flags in ([], ["--no-opt"]):
-                for method, args, expected in cases:
-                    with self.subTest(method=method, flags=flags):
-                        command = [sys.executable, "-m", "hohotunchik", "run", *flags, str(path), method, *args]
-                        result = subprocess.run(command, capture_output=True, text=True)
-                        if expected.endswith("Exception"):
-                            self.assertNotEqual(result.returncode, 0)
-                            self.assertIn(expected, result.stderr)
-                        else:
-                            self.assertEqual(result.returncode, 0, result.stderr)
-                            self.assertEqual(result.stdout.strip(), expected)

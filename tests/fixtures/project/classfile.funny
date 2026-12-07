@@ -1,0 +1,8 @@
+head(values:int[]) returns n:int {
+    n = values[0];
+}
+
+firstAndLength(values:int[]) returns first:int, size:int {
+    first = head(values);
+    size = length(values) + 0;
+}

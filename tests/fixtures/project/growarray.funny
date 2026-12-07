@@ -1,0 +1,50 @@
+grow() returns r:int[] {
+    r[0] = 42;
+    r[3] = 17;
+}
+
+first() returns r:int[] {
+    r[0] = 42;
+}
+
+locals() returns r:int[] uses inferred, typed:int[] {
+    inferred[0] = 42;
+    typed[3] = 17;
+    r = inferred;
+    r[3] = typed[3];
+}
+
+emptyLength() returns n:int uses a:int[], unused {
+    unused = a;
+    n = length(a);
+}
+
+copyAndGrow(a:int[], index:int, value:int) returns b:int[] {
+    b = a;
+    b[index] = value;
+}
+
+originalFirst(a:int[]) returns r:int {
+    changed = copyAndGrow(a, 0, 7);
+    r = a[0];
+}
+
+shape(a:int[]) returns last:int, size:int {
+    size = length(a);
+    last = a[size - 1];
+}
+
+summary(a:int[]) returns r:int {
+    last, size = shape(a);
+    r = last * 10 + size;
+}
+
+appendAndSize(a:int[], value:int) returns size:int, grown:int[] {
+    grown = copyAndGrow(a, length(a), value);
+    size = length(grown);
+}
+
+unpackMixed(a:int[], value:int) returns r:int {
+    size, grown = appendAndSize(a, value);
+    r = grown[size - 1] + size;
+}

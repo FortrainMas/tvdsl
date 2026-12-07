@@ -1,0 +1,10 @@
+identity(n:int) returns r:int { r = n; }
+pair(n:int) returns first:int, second:int { first = n; second = n + 1; }
+
+broken(n:int, a:int[]) returns r:int {
+    n = 7;
+    a[0] = 9;
+    r = length(n);
+    r = identity();
+    r = pair(n);
+}

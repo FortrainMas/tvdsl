@@ -1,0 +1,10 @@
+triangular(n:int) requires n >= 0 returns total:int ensures total == n * (n + 1) / 2 {
+    assume n >= 0;
+    i = 0;
+    total = 0;
+    while (i < n) invariant 0 <= i and i <= n and total == i * (i + 1) / 2 {
+        i = i + 1;
+        total = total + i;
+    }
+    assert total == n * (n + 1) / 2;
+}

@@ -1,0 +1,15 @@
+divide(n:int) returns r:int {
+    unused = 1 / n;
+    r = 10;
+}
+
+readAt(a:int[], index:int) returns r:int {
+    unused = a[index];
+    r = 10;
+}
+
+writeAt(a:int[], index:int) returns r:int {
+    b = a;
+    b[index] = 17;
+    r = 10;
+}

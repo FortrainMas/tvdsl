@@ -17,7 +17,8 @@ def java_tool(name: str) -> str:
 
 
 def install_runtime(output_dir: Path) -> None:
-    if not (output_dir / f"{ARRAY}.class").is_file():
+    class_file = output_dir / f"{ARRAY}.class"
+    if not class_file.is_file() or class_file.stat().st_mtime_ns < RUNTIME.stat().st_mtime_ns:
         subprocess.run(
             [java_tool("javac"), "--release", "8", "-Xlint:-options", "-d", str(output_dir), str(RUNTIME)],
             check=True,

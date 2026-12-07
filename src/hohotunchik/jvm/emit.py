@@ -1,12 +1,14 @@
 from collections.abc import Sequence
 import re
 
+from ..ir.analysis import liveness
 from ..ir.model import Function, Instruction, Operand
 from .classfile import Bytecode, ClassFile, ConstantPool
 
 
 ARRAY = "ImmutableIntArray"
 INTEGER = "java/lang/Integer"
+T_INT = b"\x0a"
 DESCRIPTOR = {
     "int": "I",
     "bool": "I",
@@ -56,11 +58,19 @@ class MethodEmitter:
         """Return the bytecode, maximum stack depth, and number of local slots."""
         if len(self.function.params) > 255 or len(self.slots) > 65535:
             raise ValueError(f"{self.function.name}: JVM parameter or local variable limit exceeded")
+        live_in, _ = liveness(self.function)
+        live_on_entry = live_in[self.function.blocks[0].label]
         for name, type_name in self.function.types.items():
             if name in self.function.params or name.startswith("%"):
                 continue
             if type_name in NUMERIC:
+                if name not in live_on_entry:
+                    continue
                 self.code.constant(0)
+            elif type_name == "int[]":
+                self.code.constant(0)
+                self.code.emit("newarray", T_INT)
+                self.code.invoke("invokestatic", ARRAY, "of", f"([I)L{ARRAY};")
             else:
                 self.code.emit("aconst_null")
             self.store(name)
@@ -155,7 +165,7 @@ class MethodEmitter:
         if mixed:
             self.code.class_operand("anewarray", "java/lang/Object")
         else:
-            self.code.emit("newarray", b"\x0a")  # T_INT
+            self.code.emit("newarray", T_INT)
 
         for index, (operand, value_type) in enumerate(zip(operands, self.function.return_types)):
             self.code.emit("dup")

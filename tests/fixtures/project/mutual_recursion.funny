@@ -1,0 +1,7 @@
+even(n:int) returns r:int {
+    if (n == 0) r = 1; else r = odd(n - 1);
+}
+
+odd(n:int) returns r:int {
+    if (n == 0) r = 0; else r = even(n - 1);
+}

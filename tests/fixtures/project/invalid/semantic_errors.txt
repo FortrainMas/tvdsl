@@ -1,0 +1,5 @@
+5:5: parameter n is read-only
+6:5: parameter a is read-only
+7:16: argument 1 to length: expected int[], got int
+8:9: identity: expected 1 arguments, got 0
+9:5: pair returns 2 values for 1 assignment targets

@@ -24,7 +24,13 @@ public final class ImmutableIntArray {
     }
 
     public ImmutableIntArray with(int index, int value) {
-        int[] updated = data.clone();
+        if (index < 0) {
+            throw new ArrayIndexOutOfBoundsException(index);
+        }
+        if (index == Integer.MAX_VALUE) {
+            throw new OutOfMemoryError("Required array length exceeds the JVM limit");
+        }
+        int[] updated = Arrays.copyOf(data, Math.max(data.length, index + 1));
         updated[index] = value;
         return new ImmutableIntArray(updated);
     }

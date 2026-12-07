@@ -25,7 +25,12 @@ def optimize(function: Function) -> Function:
             used.update(instruction.uses())
             if instruction.result is not None:
                 used.add(instruction.result)
-    types = {name: type_name for name, type_name in function.types.items() if name in used}
+    # Named array variables still require initialization after dead stores are removed.
+    types = {
+        name: type_name
+        for name, type_name in function.types.items()
+        if name in used or (type_name == "int[]" and not name.startswith("%"))
+    }
     return replace(function, blocks=blocks, types=types)
 
 
