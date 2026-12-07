@@ -38,12 +38,15 @@
   "reverse.funny": [
     {"function": "main", "args": ["[7]", "1"], "stdout": "[7]"},
     {"function": "main", "args": ["[1, 2, 3, 4]", "4"], "stdout": "[4, 3, 2, 1]"},
-    {"function": "main", "args": ["[1, 2, 3, 4, 5]", "5"], "stdout": "[5, 4, 3, 2, 1]"}
+    {"function": "main", "args": ["[1, 2, 3, 4, 5]", "5"], "stdout": "[5, 4, 3, 2, 1]"},
+    {"function": "main", "args": ["[1, 2, 3]", "4"], "exception": "java.lang.ArrayIndexOutOfBoundsException"}
   ],
   "sqrt.funny": [
     {"function": "main", "args": ["0"], "stdout": "0"},
     {"function": "main", "args": ["25"], "stdout": "5"},
-    {"function": "main", "args": ["26"], "stdout": "5"}
+    {"function": "main", "args": ["26"], "stdout": "5"},
+    {"function": "main", "args": ["abc"], "exception": "java.lang.NumberFormatException"},
+    {"function": "main", "args": ["2147483648"], "exception": "java.lang.NumberFormatException"}
   ],
   "runtime_errors.funny": [
     {"function": "divide", "args": ["0"], "exception": "java.lang.ArithmeticException"},

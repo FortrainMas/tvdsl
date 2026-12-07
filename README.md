@@ -85,7 +85,7 @@ uv run python -m unittest discover -s tests -p test_project.py -v
 
 В `tests/fixtures/project` лежат десять пар `.funny` и `.class`. Тест заново компилирует исходники и сравнивает байты с эталонами обычной сборки. Пары можно открыть в VS Code для сравнения исходника с декомпиляцией. Файлы ручной сборки находятся в игнорируемом каталоге `out/`. [Папка фикстур](tests/fixtures/project) · [Тесты проекта](tests/test_project.py)
 
-Два примера с контрактами можно запустить вручную. `reverse` разворачивает массив, а `sqrt` вычисляет целую часть квадратного корня. В тестах есть массивы длины 1, 4 и 5, а также ноль, полный квадрат и число между квадратами. [reverse.funny](tests/fixtures/project/reverse.funny) · [sqrt.funny](tests/fixtures/project/sqrt.funny)
+Два примера с контрактами можно запустить вручную. У `reverse` проверяются массивы длины 1, 4 и 5, а при `n = 4` и массиве длины 3 ожидается исключение при чтении элемента. У `sqrt` проверяются ноль, полный квадрат и число между квадратами. Строку и число вне диапазона JVM `int` отклоняет `Runner` до вызова функции. [reverse.funny](tests/fixtures/project/reverse.funny) · [sqrt.funny](tests/fixtures/project/sqrt.funny) · [Сценарии](tests/fixtures/project/jvm_cases.json)
 
 ```sh
 uv run hohotunchik run tests/fixtures/project/reverse.funny main '[1, 2, 3, 4]' 4
