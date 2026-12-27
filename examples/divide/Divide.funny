@@ -1,0 +1,3 @@
+divide(value:int, divisor:int) returns quotient:int {
+    quotient = value / divisor;
+}

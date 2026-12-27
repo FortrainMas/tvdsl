@@ -1,0 +1,4 @@
+putAt(values:int[], index:int, value:int) returns result:int[] {
+    result = values;
+    result[index] = value;
+}

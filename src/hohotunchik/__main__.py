@@ -11,6 +11,7 @@ from .ir.lower import lower
 from .ir.optimize import optimize
 from .ir.report import ir_report, render_report
 from .jvm import compile_module, run_module
+from .jvm.emit import valid_class_name
 from .lexer import build_lexer
 
 
@@ -29,7 +30,7 @@ def command_line():
     command("ir", "напечатать IR, CFG, живость и раскраску до и после оптимизаций")
     compile_command = command("compile", "сгенерировать JVM .class")
     compile_command.add_argument("-o", "--output", type=Path, default=Path("out"))
-    compile_command.add_argument("--class-name", default="FunnyModule")
+    compile_command.add_argument("--class-name", help="имя класса, по умолчанию берётся из имени файла")
     run = command("run", "скомпилировать и вызвать функцию на JVM")
     run.add_argument("method", help="имя функции Funny")
     run.add_argument("arguments", nargs="*", help="целые числа или массивы вида [1,2]")
@@ -95,7 +96,11 @@ def run_command(args: argparse.Namespace, *, text_ir: bool = False) -> int:
         if not args.no_opt:
             functions = [optimize(function) for function in functions]
         if args.command == "compile":
-            print(compile_module(functions, args.class_name, args.output))
+            class_name = args.class_name
+            if class_name is None:
+                stem = args.source.stem
+                class_name = stem if valid_class_name(stem) else "FunnyModule"
+            print(compile_module(functions, class_name, args.output))
             return 0
 
         with TemporaryDirectory(prefix="hohotunchik-") as directory:

@@ -177,8 +177,12 @@ class MethodEmitter:
         self.code.emit("areturn")
 
 
+def valid_class_name(name: str) -> bool:
+    return name != ARRAY and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) is not None
+
+
 def emit_class(functions: Sequence[Function], class_name: str) -> bytes:
-    if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", class_name) or class_name == ARRAY:
+    if not valid_class_name(class_name):
         raise ValueError(f"invalid JVM class name: {class_name!r}")
     class_file = ClassFile(class_name)
     signatures = {function.name: method_descriptor(function) for function in functions}

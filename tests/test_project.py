@@ -13,6 +13,7 @@ from hohotunchik.jvm import java_tool
 
 PROJECT = Path(__file__).with_name("fixtures") / "project"
 GROWARRAY = PROJECT / "growarray.funny"
+JAVA_INTEROP_EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "java_interop"
 
 
 def cli(*args: str | Path) -> subprocess.CompletedProcess[str]:
@@ -105,11 +106,28 @@ class ProjectJvmTests(unittest.TestCase):
             for source in sources:
                 with self.subTest(program=source.name):
                     expected_class = source.with_suffix(".class")
-                    result = cli("compile", source, "--class-name", source.stem, "-o", output)
+                    result = cli("compile", source, "-o", output)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     class_bytes = (output / expected_class.name).read_bytes()
                     self.assertEqual(class_bytes[:8], bytes.fromhex("ca fe ba be 00 00 00 31"))
                     self.assertEqual(class_bytes, expected_class.read_bytes())
+
+    def test_java_source_demo_on_jvm(self) -> None:
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            result = cli("compile", JAVA_INTEROP_EXAMPLE / "FunnyArrays.funny", "-o", output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+            demo = subprocess.run(
+                [java_tool("java"), "-cp", output, JAVA_INTEROP_EXAMPLE / "Main.java"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(demo.returncode, 0, demo.stderr)
+            self.assertEqual(demo.stdout.splitlines(), [
+                "Original: [3, 2]",
+                "Updated: [3, 2, 0, 0, 9]",
+                "Updated length: 5",
+            ])
 
     def test_java_client_of_generated_module(self) -> None:
         for flags in ([], ["--no-opt"]):

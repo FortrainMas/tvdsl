@@ -1,0 +1,10 @@
+main(arr:int[], n:int) returns m:int[] uses i:int, t:int {
+    m = arr;
+    i = 0;
+    while (i < n / 2) {
+        t = m[i];
+        m[i] = m[n - 1 - i];
+        m[n - 1 - i] = t;
+        i = i + 1;
+    }
+}
